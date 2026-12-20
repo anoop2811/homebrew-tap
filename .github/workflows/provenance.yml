@@ -1,0 +1,39 @@
+name: Release provenance
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify official release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted verifier only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Fetch the proposed merge as data without checking it out
+        if: github.event_name == 'pull_request'
+        env:
+          MERGE_SHA: ${{ github.sha }}
+        run: git fetch --no-tags --depth=1 origin "$MERGE_SHA"
+      - name: Check four signed artifacts and the source revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) ruby scripts/release.rb pr ;;
+            schedule|workflow_dispatch) ruby scripts/release.rb watch ;;
+            push) ruby scripts/release.rb check ;;
+          esac

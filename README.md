@@ -60,3 +60,7 @@ Use the four bootstrap artifacts produced by the
 Require a successful release workflow, verify GitHub provenance and match
 all four checksums before publishing a stable version. Skip prereleases and
 refuse downgrades. The updater runs in this tap with no upstream write access.
+
+See [release verification and maintenance](SECURITY.md) for provenance
+checks, update instructions and reporting concerns. The daily check flags
+new releases for manual publication. No model provider is involved.
