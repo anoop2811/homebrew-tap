@@ -7,7 +7,9 @@ require "open3"
 require "tmpdir"
 
 REPO = "anoop2811/software-factory-template"
-FORMULA = "Formula/software-ai-factory.rb"
+LEGACY_FORMULA = "Formula/software-ai-factory.rb"
+SHORT_FORMULA = "Formula/factory.rb"
+FORMULA = File.file?(SHORT_FORMULA) ? SHORT_FORMULA : LEGACY_FORMULA
 TARGETS = %w[darwin-arm64 darwin-amd64 linux-arm64 linux-amd64].freeze
 TAG = /v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)/
 WORKFLOW = "runtime-release.yml"
@@ -61,6 +63,23 @@ def render(original, old_tag, tag, digests)
   updated
 end
 
+# This transition is available only while the trusted base still uses the long name.
+# Keep the ordinary release comparison against the original, attested formula.
+def verify_rename(paths, original)
+  files = [LEGACY_FORMULA, SHORT_FORMULA, "formula_renames.json"]
+  abort "Keep the rename separate" unless (paths - %w[README.md SECURITY.md]).sort == files.sort
+  tree = run("git", "ls-tree", "FETCH_HEAD", "--", *files).lines.map do |entry|
+    mode, type, _, name = entry.split
+    abort "Expected regular files" unless mode == "100644" && type == "blob"
+    name
+  end
+  abort "Expected a single renamed formula and mapping" unless tree.sort == [SHORT_FORMULA, "formula_renames.json"]
+  mapping = JSON.pretty_generate("software-ai-factory" => "factory") + "\n"
+  abort "Unexpected rename mapping" unless run("git", "show", "FETCH_HEAD:formula_renames.json") == mapping
+  renamed = original.sub(/\Aclass SoftwareAiFactory < Formula\n/, "class Factory < Formula\n")
+  abort "Unexpected formula edit" unless run("git", "show", "FETCH_HEAD:#{SHORT_FORMULA}").b == renamed.b
+end
+
 def verify
   mode = ARGV.shift || "check"
   abort "Usage: ruby scripts/release.rb [check|watch|update|pr]" unless ARGV.empty? && %w[check watch update pr].include?(mode)
@@ -71,16 +90,20 @@ def verify
   revision_file = "#{old_revision}\n"
   if mode == "pr"
     # The workflow fetches GitHub's merge commit as a Git object only.
-    proposed = run("git", "show", "FETCH_HEAD:#{FORMULA}")
-    revision_file = run("git", "show", "FETCH_HEAD:SOURCE_REVISION")
-    paths = run("git", "diff", "--name-only", "-z", "HEAD", "FETCH_HEAD").split("\0")
-    paths.each do |path|
-      next if [FORMULA, "SOURCE_REVISION"].include?(path)
-      next if %w[LICENSE README.md SECURITY.md scripts/release.rb .github/workflows/provenance.yml].include?(path)
-      abort "Unrecognized tap file. Review the verifier policy first."
-    end
-    if paths.include?(FORMULA) || paths.include?("SOURCE_REVISION")
-      abort "Keep release updates separate" unless paths.sort == [FORMULA, "SOURCE_REVISION"]
+    paths = run("git", "diff", "--no-renames", "--name-only", "-z", "HEAD", "FETCH_HEAD").split("\0")
+    if FORMULA == LEGACY_FORMULA && paths.include?(SHORT_FORMULA)
+      verify_rename(paths, original)
+    else
+      proposed = run("git", "show", "FETCH_HEAD:#{FORMULA}")
+      revision_file = run("git", "show", "FETCH_HEAD:SOURCE_REVISION")
+      paths.each do |path|
+        next if [FORMULA, "SOURCE_REVISION"].include?(path)
+        next if %w[LICENSE README.md SECURITY.md scripts/release.rb .github/workflows/provenance.yml].include?(path)
+        abort "Unrecognized tap file. Review the verifier policy first."
+      end
+      if paths.include?(FORMULA) || paths.include?("SOURCE_REVISION")
+        abort "Keep release updates separate" unless paths.sort == [FORMULA, "SOURCE_REVISION"]
+      end
     end
   end
   tag = proposed[%r{/download/(#{TAG})/}, 1] or abort "Invalid proposed version"
