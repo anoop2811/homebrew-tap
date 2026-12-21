@@ -41,3 +41,11 @@ for local authentication. Do not add a token to this repository, a Git remote,
 a formula, a release asset or a repository secret. Release checks use only the
 short-lived read-only GitHub Actions token. Consumers use their own GitHub CLI
 login for authenticated project setup. Homebrew installation is public.
+
+## Shorter formula name
+
+The planned move to `anoop2811/tap/factory` requires a separate PR.
+The base verifier permits only a change of Ruby class and filename, the
+exact Homebrew rename mapping and documentation updates. No release,
+checksum, dependency or executable change belongs in that PR. Use the
+qualified name to distinguish this CLI from the unrelated Factory.app cask.
