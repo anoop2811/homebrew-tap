@@ -1,4 +1,4 @@
-class SoftwareAiFactory < Formula
+class Factory < Formula
   desc "Bootstrap and check projects for Codex, Claude Code and OpenCode"
   homepage "https://softwareaifactory.sh/"
   license "MIT"

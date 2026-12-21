@@ -4,12 +4,16 @@ Install the [Software AI Factory CLI](https://softwareaifactory.sh/) on macOS
 or Linux, on Apple Silicon, Intel/AMD x86-64 or Linux ARM64.
 
 ```sh
-brew install anoop2811/tap/software-ai-factory
+brew install anoop2811/tap/factory
 factory help
 ```
 
-If Homebrew asks for trust, review the [formula](Formula/software-ai-factory.rb)
-and approve only `anoop2811/tap/software-ai-factory`.
+If Homebrew asks for trust, review the [formula](Formula/factory.rb)
+and approve only `anoop2811/tap/factory`.
+
+Use the full install command. Bare `brew install factory` can select the
+[unrelated Factory.app cask](https://formulae.brew.sh/cask/factory). Once
+installed, the command is simply `factory`.
 
 ## Set up a project
 
@@ -31,9 +35,15 @@ checks may require Go, Node.js or other tools.
 
 ```sh
 brew update
-brew upgrade software-ai-factory
-brew list --versions software-ai-factory
+brew upgrade anoop2811/tap/factory
+brew list --versions --formula factory
 ```
+
+Already installed as `software-ai-factory`? Homebrew's rename map connects
+the old name to `factory`. If Homebrew requests trust for the new name,
+inspect the formula and use `brew trust --formula anoop2811/tap/factory`.
+If the old name still appears after `brew update`, run
+`brew migrate --formula anoop2811/tap/factory` to relink the installed CLI.
 
 Homebrew updates the global `factory` command. Existing projects keep their
 own `./factory` runtime. To review a project upgrade, run the global command
@@ -48,8 +58,7 @@ before applying a proposal. Removing the Homebrew package leaves project files i
 
 ## Distribution decision
 
-The tap follows the upstream GitHub owner. The formula name distinguishes
-Software AI Factory from the unrelated Factory.app cask. Expose the upstream
+The tap follows the upstream GitHub owner. Match the formula name to the
 `factory` command, install only the matching prebuilt release binary and
 depend on GitHub CLI for authenticated project setup. Keep the checksum
 in the formula. Never run project initialization or upgrade during a brew
