@@ -20,27 +20,43 @@ them. Project initialization performs its own release verification.
 
 ## Publishing
 
-1. The read-only daily check flags a newer stable release or a mismatch.
-   Check the upstream diff and the successful release qualification run.
-2. On a clean branch from main run `ruby scripts/release.rb update`.
-   Review the four URLs, hashes and SOURCE_REVISION. Never replace a checksum
-   for an existing tag. A moved tag or a changed binary needs investigation.
-3. Submit only the formula and SOURCE_REVISION in the release PR. The PR
-   check reads the merge as data using the base verifier. Changes to the
-   verification process require separate review. Check the workflow diff
-   and the run's identity before merging. Test installation in isolation.
-4. The maintainer reviews and squash-merges the PR. The tap has one
-   maintainer. This is a manual publication gate, not independent two-person
-   approval. The update job has no push or PR creation step.
+The tap checks the latest upstream release hourly and repeats full verification
+of the tap's pinned version daily. To check immediately after release qualification,
+run **Release provenance** on `main` in the tap's Actions tab. A tag alone
+cannot trigger publication. Scheduled checks can be delayed by GitHub.
+
+1. A read-only job checks the current formula and any newer stable candidate.
+   It requires successful upstream release qualification for the exact tag
+   and revision, four checksums and four signed subjects. If qualification is
+   still running, wait for the next check. Investigate a failure before retrying.
+2. Only for a verified upgrade, a separate job with tap contents write access
+   rebuilds the two files from trusted main and validated release metadata.
+   It requires GitHub to confirm a signed commit before creating or reusing
+   `automation/factory-vX.Y.Z`. It never updates a branch,
+   opens or approves a PR, merges or changes upstream. The tap's protected
+   main branch still requires a PR and the **Verify official release** check.
+3. Use the link in the run summary to open the PR. Check the upstream diff,
+   qualification run, four URLs, checksums and SOURCE_REVISION. The PR check
+   reads GitHub's proposed merge as data with the base verifier. Test the
+   installation in isolation before a maintainer squash-merges. This is
+   a single-maintainer review gate.
+4. An existing branch with different contents or a stale base stops automation.
+   Inspect it before closing a stale PR and removing the branch. Never replace
+   a checksum for an existing tag. Investigate changed bytes or moved tags.
+
+Manual recovery from a clean branch off main remains available with
+`ruby scripts/release.rb update`. Submit only the formula and SOURCE_REVISION.
+Review changes to verification policy separately.
 
 ## Credentials
 
 Keep long-lived maintainer credentials in 1Password. Use the
 [1Password GitHub CLI integration](https://developer.1password.com/docs/cli/shell-plugins/github/)
 for local authentication. Do not add a token to this repository, a Git remote,
-a formula, a release asset or a repository secret. Release checks use only the
-short-lived read-only GitHub Actions token. Consumers use their own GitHub CLI
-login for authenticated project setup. Homebrew installation is public.
+a formula, a release asset or a repository secret. CI uses short-lived GitHub
+Actions tokens. Only the branch creation job has tap contents write access.
+Consumers use their own GitHub CLI login for authenticated project setup.
+Homebrew installation is public.
 
 ## Formula name
 
