@@ -71,5 +71,6 @@ all four checksums before publishing a stable version. Skip prereleases and
 refuse downgrades. The updater runs in this tap with no upstream write access.
 
 See [release verification and maintenance](SECURITY.md) for provenance
-checks, update instructions and reporting concerns. The daily check flags
-new releases for manual publication. No model provider is involved.
+checks, update instructions and reporting concerns. The tap checks hourly and prepares
+a branch for qualified stable releases. A maintainer opens the PR from the
+Actions summary and reviews it before publishing. No model provider is involved.

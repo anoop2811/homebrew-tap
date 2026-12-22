@@ -7,6 +7,7 @@ on:
     branches: [main]
   schedule:
     - cron: "17 14 * * *"
+    - cron: "17 0-13,15-23 * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,8 @@ jobs:
     name: Verify official release
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      proposal: ${{ steps.verify.outputs.proposal }}
     steps:
       - name: Check out trusted verifier only
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,12 +31,40 @@ jobs:
         env:
           MERGE_SHA: ${{ github.sha }}
         run: git fetch --no-tags --depth=1 origin "$MERGE_SHA"
-      - name: Check four signed artifacts and the source revision
+      - name: Check release provenance and prepare eligible updates
+        id: verify
         env:
           GH_TOKEN: ${{ github.token }}
+          LIGHTWEIGHT: ${{ github.event.schedule == '17 0-13,15-23 * * *' }}
         run: |
           case "$GITHUB_EVENT_NAME" in
             pull_request) ruby scripts/release.rb pr ;;
-            schedule|workflow_dispatch) ruby scripts/release.rb watch ;;
+            schedule|workflow_dispatch) ruby scripts/release.rb prepare ;;
             push) ruby scripts/release.rb check ;;
+            *) exit 1 ;;
           esac
+
+  stage:
+    name: Prepare a formula branch for human review
+    needs: verify
+    if: >-
+      github.repository == 'anoop2811/homebrew-tap' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      needs.verify.outputs.proposal != ''
+    concurrency: factory-release-proposal
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Check out the same trusted tap revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Create a new branch or confirm an identical proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROPOSAL: ${{ needs.verify.outputs.proposal }}
+        run: ruby scripts/release.rb stage
