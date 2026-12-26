@@ -7,23 +7,23 @@ class Factory < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.3.0/factory-bootstrap-v0.3.0-darwin-arm64", using: :nounzip
-      sha256 "524b2cb76c81db4bd7d60900918f925ef9df7b48acf4451c85160e16f2fcc46a"
+      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.4.2/factory-bootstrap-v0.4.2-darwin-arm64", using: :nounzip
+      sha256 "909fad8d688a41dbd51324605385be8d44e1bbd6ba0868166e85d1e9451e61a8"
     end
     on_intel do
-      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.3.0/factory-bootstrap-v0.3.0-darwin-amd64", using: :nounzip
-      sha256 "47e86b254cbcf2aacb7cae60f8931edccd5c77cc0afff6d4e6e261e2ac50f74a"
+      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.4.2/factory-bootstrap-v0.4.2-darwin-amd64", using: :nounzip
+      sha256 "54354d2b87f2b9d6e78eb432623c8443afe36a5130ff77013205cc509dc2c281"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.3.0/factory-bootstrap-v0.3.0-linux-arm64", using: :nounzip
-      sha256 "29b7b6b7283c97f8cf5348131c39da34f0d0f1016ae50579b53c197994c905f6"
+      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.4.2/factory-bootstrap-v0.4.2-linux-arm64", using: :nounzip
+      sha256 "24dd6d7939e4a72b04b002fd56f54270a14efdda7b9e596ce23c4e1bd098a938"
     end
     on_intel do
-      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.3.0/factory-bootstrap-v0.3.0-linux-amd64", using: :nounzip
-      sha256 "33d7d28d71cd6217cd9be20ccfda5aba3bee65206878e3b35d2f637a434fe5bb"
+      url "https://github.com/anoop2811/software-factory-template/releases/download/v0.4.2/factory-bootstrap-v0.4.2-linux-amd64", using: :nounzip
+      sha256 "a5cf664d0557690abe78872f67b30aaf44a816fcc0dfd7d481290be99612f819"
     end
   end
 
